@@ -36,7 +36,11 @@ tikz-drawing-skill/
 
 ## 安装与使用
 
-本 Skill 遵循 [Agent Skills 标准](https://agentskills.io)（目录内含 `SKILL.md`），可直接用于支持该标准的各 AI 编码工具。以下按工具给出安装方式（三选一，也可同时安装）。
+克隆本仓库到本地：
+```bash
+git clone https://github.com/flyingyuya/tikz-drawing-skill.git ~/AI-skills
+cd ~/AI-skills
+```
 
 ### 安装到 Pi
 
@@ -56,17 +60,23 @@ ln -s "$(pwd)/tikz-drawing-skill" .pi/skills/tikz-drawing-skill
 ### 安装到 Claude Code
 
 ```bash
-# 全局安装（对所有项目生效）
+# 全局安装
 mkdir -p ~/.claude/skills
 ln -s "$(pwd)/tikz-drawing-skill" ~/.claude/skills/tikz-drawing-skill
 
-# 或项目级安装（仅当前项目）
+# 或项目级安装
 mkdir -p .claude/skills
 ln -s "$(pwd)/tikz-drawing-skill" .claude/skills/tikz-drawing-skill
 ```
 
 ### 安装到 OpenAI Codex
 
+命令安装：
+```bash
+$skill-installer install https://github.com/flyingyuya/tikz-drawing-skill
+```
+
+手动安装：
 ```bash
 # 全局安装
 mkdir -p ~/.codex/skills

@@ -1,0 +1,9 @@
+# archive files
+references/archive
+scripts/archive
+# LaTeX 编译产物
+*.log
+*.aux
+*.pdf
+*.png
+texput.*

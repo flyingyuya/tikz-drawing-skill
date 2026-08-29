@@ -1,0 +1,171 @@
+%! Mode:: "TeX:UTF-8"
+%! TEX program = xelatex
+% =====================================================================
+% 数据管道流程架构图（数学建模竞赛版示例）
+%
+% 场景：数学建模中的数据流架构 —— 数据采集 → 预处理 → 建模求解 → 结果分析
+%
+% 设计模式（对照"阶段流水线"竞赛图）：
+%   - 每个阶段 = 1 个背景框（fit 包裹模块，浅色填充 + 深色圆角边框）
+%   - 阶段标题 = 背景框【内部顶部】的深色标题条（白字），不再悬浮在框外
+%   - 阶段之间：用 1 个【粗渐变拖尾箭头】整体流动，而非模块对模块的细线
+%   - 阶段内部：模块用细箭头横向连接（能直就直）
+%
+% 实现要点：
+%   - 用隐形锚点（在模块组上方 1.3cm 处）撑高背景框顶部，给标题条留出空间
+%   - 背景框命名 z1..z4，标题条引用 zN.north 精确放在框内顶部
+%   - \shadedraw 多边形画向下拖尾渐变箭头，置于阶段间空隙，不穿越框
+%
+% 用法：复制本文件修改；以 template/tikz-template.tex 为骨架
+% =====================================================================
+\documentclass[tikz,border=25pt]{standalone}
+\usepackage{tikz}
+\usepackage[fontset=none]{ctex}
+\setCJKmainfont{Noto Sans CJK SC}   % ← 按本机字体替换
+\setCJKsansfont{Noto Sans CJK SC}
+\usetikzlibrary{shapes, arrows.meta, bending, positioning, fit, backgrounds, calc, shadows}
+
+\definecolor{acaBlueLine}{HTML}{6080B0}      \definecolor{acaBlueFill}{HTML}{DBEAFE}
+\definecolor{acaGreenLine}{HTML}{30A060}     \definecolor{acaGreenFill}{HTML}{A0D0A0}
+\definecolor{acaOrangeLine}{HTML}{D06020}    \definecolor{acaOrangeFill}{HTML}{FFE6CC}
+\definecolor{acaPurpleLine}{HTML}{6020D0}    \definecolor{acaPurpleFill}{HTML}{E1D5E7}
+\definecolor{zoneBlueBg}{HTML}{E0E0F8}
+\definecolor{zoneGreenBg}{HTML}{ECFDF5}
+\definecolor{zoneOrangeBg}{HTML}{FFF5EB}
+\definecolor{zonePurpleBg}{HTML}{F5F3FF}
+
+\pgfdeclarelayer{background}
+\pgfsetlayers{background,main}
+
+\begin{document}
+\begin{tikzpicture}[
+    node distance=1.2cm and 3cm,
+    every node/.style={font=\footnotesize},
+    base_box/.style={rectangle, rounded corners=3pt, align=center,
+        minimum height=0.9cm, minimum width=2.9cm,
+        inner sep=10pt, drop shadow={opacity=0.15}, thick},
+    blue_node/.style={base_box, fill=acaBlueFill, draw=acaBlueLine},
+    green_node/.style={base_box, fill=acaGreenFill, draw=acaGreenLine},
+    orange_node/.style={base_box, fill=acaOrangeFill, draw=acaOrangeLine},
+    purple_node/.style={base_box, fill=acaPurpleFill, draw=acaPurpleLine},
+    arrow/.style={
+        -{Stealth[length=5pt 1.5, width'=0pt 0.6, sep=0pt 0.5]},
+        line width=1.0pt,
+        shorten >=2pt, shorten <=1pt,
+        color=black!70,
+    },
+    arrow thick/.style={arrow, line width=1.6pt},
+    arrow thin/.style={arrow, line width=0.6pt},
+    % 阶段背景框：颜色内联填写，避免双参数 style 展开问题
+    stage bg/.style={rounded corners=8pt, thick, inner sep=12pt},
+    % 阶段标题条：深色横条，白字
+    stage title/.style={rounded corners=4pt, minimum height=0.55cm,
+        text=white, font=\small\bfseries},
+    annot/.style={font=\scriptsize, inner sep=2pt},
+]
+
+% ============================================================
+% 阶段 1：数据采集（蓝色）—— 模块横排 y=0
+% ============================================================
+\node[blue_node] (sensor) at (0,0) {传感器数据采集};
+\node[blue_node] (crawl) at (3.8,0) {网络爬虫};
+\node[blue_node] (survey) at (7.6,0) {问卷调查};
+\coordinate (t1) at (3.8,1.3);   % 隐形锚点：撑高背景框顶部，给标题条留空间
+
+% 阶段 2：数据预处理 —— y=-5
+\node[orange_node] (clean) at (0,-5) {数据清洗};
+\node[orange_node] (norm) at (3.8,-5) {归一化};
+\node[orange_node] (feat) at (7.6,-5) {特征工程};
+\coordinate (t2) at (3.8,-3.7);
+
+% 阶段 3：建模与求解 —— y=-10
+\node[green_node] (model) at (0,-10) {模型建立};
+\node[green_node] (solve) at (3.8,-10) {求解算法};
+\node[green_node] (tune) at (7.6,-10) {参数调优};
+\coordinate (t3) at (3.8,-8.7);
+\coordinate (b3) at (3.8,-11.5);   % 底部锚点：撑高阶段三框底，容纳内部反馈线与标注
+
+% 阶段 4：结果分析 —— y=-15
+\node[purple_node] (eval) at (0,-15) {模型评估};
+\node[purple_node] (vis) at (3.8,-15) {结果可视化};
+\node[purple_node] (report) at (7.6,-15) {撰写报告};
+\coordinate (t4) at (3.8,-13.7);
+
+% ============================================================
+% 阶段背景框（background 层，fit 包裹模块 + 隐形锚点，命名 z1..z4）
+% ============================================================
+\begin{pgfonlayer}{background}
+  \node[stage bg, fill=zoneBlueBg, draw=acaBlueLine!70, fit=(sensor)(crawl)(survey)(t1)] (z1) {};
+  \node[stage bg, fill=zoneOrangeBg, draw=acaOrangeLine!70, fit=(clean)(norm)(feat)(t2)] (z2) {};
+  \node[stage bg, fill=zoneGreenBg, draw=acaGreenLine!70, fit=(model)(solve)(tune)(t3)(b3)] (z3) {};
+  \node[stage bg, fill=zonePurpleBg, draw=acaPurpleLine!70, fit=(eval)(vis)(report)(t4)] (z4) {};
+\end{pgfonlayer}
+
+% ============================================================
+% 阶段标题条（引用各背景框 zN.north，精确放在框内顶部）
+% ============================================================
+\begin{pgfonlayer}{background}
+  \node[stage title, fill=acaBlueLine, anchor=north, minimum width=10.5cm]
+      at ([yshift=-0.12cm]z1.north) {阶段一：数据采集};
+  \node[stage title, fill=acaOrangeLine, anchor=north, minimum width=10.5cm]
+      at ([yshift=-0.12cm]z2.north) {阶段二：数据预处理};
+  \node[stage title, fill=acaGreenLine, anchor=north, minimum width=10.5cm]
+      at ([yshift=-0.12cm]z3.north) {阶段三：建模与求解};
+  \node[stage title, fill=acaPurpleLine, anchor=north, minimum width=10.5cm]
+      at ([yshift=-0.12cm]z4.north) {阶段四：结果分析};
+\end{pgfonlayer}
+
+% ============================================================
+% 阶段内连线（模块横向：能直就直）
+% ============================================================
+\draw[arrow] (sensor.east) -- (crawl.west);
+\draw[arrow] (crawl.east) -- (survey.west);
+\draw[arrow] (clean.east) -- (norm.west);
+\draw[arrow] (norm.east) -- (feat.west);
+\draw[arrow] (model.east) -- (solve.west);
+\draw[arrow] (solve.east) -- (tune.west);
+\draw[arrow] (eval.east) -- (vis.west);
+\draw[arrow] (vis.east) -- (report.west);
+
+% ============================================================
+% 阶段之间：单个粗渐变拖尾箭头（整体流动，置于阶段间空隙，上下居中）
+% 用 (zN.south)!0.5!(zM.north) 计算每个空隙的中点作为箭头中心，保证对称
+% ============================================================
+% 箭头中心（各阶段间空隙中点）
+\coordinate (gap1) at ($(z1.south)!0.5!(z2.north)$);
+\coordinate (gap2) at ($(z2.south)!0.5!(z3.north)$);
+\coordinate (gap3) at ($(z3.south)!0.5!(z4.north)$);
+
+% 统一箭头（以空隙中心为原点，上下对称）：箭身半宽 0.3，箭头半宽 0.8，
+% 整体高 1.2cm（±0.6）—— 能放入最窄的 gap3（约 1.36cm），居中不贴边
+% 箭身长 0.7（y from +0.6 to -0.1），箭头高 0.5（y from -0.1 to -0.6）
+\shadedraw[draw=acaBlueLine!90!black, line width=1.2pt,
+           top color=acaBlueLine!15, bottom color=acaBlueLine!85]
+  ([xshift=-0.3cm,yshift=0.6cm]gap1) -- ([xshift=0.3cm,yshift=0.6cm]gap1) --
+  ([xshift=0.3cm,yshift=-0.1cm]gap1) -- ([xshift=0.8cm,yshift=-0.1cm]gap1) --
+  ([xshift=0cm,yshift=-0.6cm]gap1) -- ([xshift=-0.8cm,yshift=-0.1cm]gap1) --
+  ([xshift=-0.3cm,yshift=-0.1cm]gap1) -- cycle;
+\shadedraw[draw=acaOrangeLine!90!black, line width=1.2pt,
+           top color=acaOrangeLine!15, bottom color=acaOrangeLine!85]
+  ([xshift=-0.3cm,yshift=0.6cm]gap2) -- ([xshift=0.3cm,yshift=0.6cm]gap2) --
+  ([xshift=0.3cm,yshift=-0.1cm]gap2) -- ([xshift=0.8cm,yshift=-0.1cm]gap2) --
+  ([xshift=0cm,yshift=-0.6cm]gap2) -- ([xshift=-0.8cm,yshift=-0.1cm]gap2) --
+  ([xshift=-0.3cm,yshift=-0.1cm]gap2) -- cycle;
+\shadedraw[draw=acaGreenLine!90!black, line width=1.2pt,
+           top color=acaGreenLine!15, bottom color=acaGreenLine!85]
+  ([xshift=-0.3cm,yshift=0.6cm]gap3) -- ([xshift=0.3cm,yshift=0.6cm]gap3) --
+  ([xshift=0.3cm,yshift=-0.1cm]gap3) -- ([xshift=0.8cm,yshift=-0.1cm]gap3) --
+  ([xshift=0cm,yshift=-0.6cm]gap3) -- ([xshift=-0.8cm,yshift=-0.1cm]gap3) --
+  ([xshift=-0.3cm,yshift=-0.1cm]gap3) -- cycle;
+
+% ============================================================
+% 反馈：参数调优 → 模型建立（完全在阶段三背景框内部闭环）
+% 路径：tune.south 垂直向下 → 水平左到 model 下方 → 垂直上进 model.south
+% 全程在阶段三框内（底部由 b3 锚点撑高），标注放框内下方空地，不外露
+% ============================================================
+\draw[arrow thin, dashed, rounded corners=5pt]
+    (tune.south) -- (tune.south |- 0, -11.0) -- (0, -11.0) -- (model.south);
+\node[annot, below=3pt] at ($(tune.south |- 0,-11.0)!0.5!(0,-11.0)$) {迭代优化};
+
+\end{tikzpicture}
+\end{document}
